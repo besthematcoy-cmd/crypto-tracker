@@ -1,36 +1,97 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Crypto Tracker
+
+A modern, responsive cryptocurrency market dashboard built with Next.js 14, TypeScript, and Tailwind CSS. Tracks top cryptocurrencies in real time using the free [CoinGecko API](https://www.coingecko.com/en/api) — **no API key required**.
+
+> **Live demo:** _deployed to Vercel_
+
+## Features
+
+- **Live market data** for the top 50 cryptocurrencies (price, 24h change, market cap, volume)
+- **7-day sparkline** charts on the home page for quick trend scanning
+- **Coin detail pages** with historical price charts (24H / 7D / 30D / 90D / 1Y / MAX)
+- **Search & sort** by rank, price, 24h change, market cap, or volume
+- **Global market stats** card (total market cap, BTC dominance, active coins)
+- **Dark / light theme** toggle with system preference detection (`next-themes`)
+- **Fully responsive** — works great on mobile, tablet, and desktop
+- **Server-side rendered** with 60-second revalidation for fast, fresh data
+- **Zero-config Vercel deploy** — works out of the box on the free tier
+
+## Tech Stack
+
+- [Next.js 14](https://nextjs.org/) with the App Router
+- [TypeScript](https://www.typescriptlang.org/)
+- [Tailwind CSS](https://tailwindcss.com/)
+- [Recharts](https://recharts.org/) for interactive price charts
+- [next-themes](https://github.com/pacocoursey/next-themes) for theme switching
+- [CoinGecko Public API](https://www.coingecko.com/en/api/documentation) (free, no key)
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 20+ (or 22)
+- npm 10+
+
+### Install & Run
 
 ```bash
+git clone https://github.com/fikocr7/crypto-tracker.git
+cd crypto-tracker
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to view the app.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Script | Purpose |
+| --- | --- |
+| `npm run dev` | Start dev server (Next.js Turbopack disabled by default) |
+| `npm run build` | Production build |
+| `npm run start` | Run production build locally |
+| `npm run lint` | ESLint check |
 
-## Learn More
+## Deploy to Vercel
 
-To learn more about Next.js, take a look at the following resources:
+This project is preconfigured for Vercel's free tier:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Push the repo to GitHub.
+2. Go to [vercel.com/new](https://vercel.com/new) and import the repository.
+3. Use the default Next.js build settings — no environment variables required.
+4. Click **Deploy**.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project Structure
 
-## Deploy on Vercel
+```
+src/
+├── app/
+│   ├── coin/[id]/         # Dynamic coin detail page
+│   ├── layout.tsx         # Root layout (theme provider, header, footer)
+│   ├── loading.tsx        # Global loading skeleton
+│   └── page.tsx           # Home page (top coins table)
+├── components/
+│   ├── chart-range-selector.tsx
+│   ├── coin-table.tsx     # Sortable + searchable coin table
+│   ├── global-stats.tsx   # Server component: market summary
+│   ├── price-chart.tsx    # Recharts area chart
+│   ├── site-header.tsx
+│   ├── sparkline.tsx      # Lightweight SVG sparkline
+│   ├── theme-provider.tsx
+│   └── theme-toggle.tsx
+└── lib/
+    ├── api.ts             # CoinGecko fetch helpers (with ISR caching)
+    └── format.ts          # USD / number / percent formatters
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## API Notes
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+CoinGecko's public API has rate limits (~10–30 requests/minute on the free tier). To stay within limits, all server-side fetches use Next.js ISR caching:
+
+- Top coins list: revalidated every 60 seconds
+- Coin detail: revalidated every 120 seconds
+- Price chart: revalidated every 300 seconds
+
+## License
+
+MIT
